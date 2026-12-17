@@ -1,0 +1,61 @@
+{
+  "info": {
+    "name": "EduBridge Moodle API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://sandbox.moodledemo.net"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Get site info",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": "{{baseUrl}}/webservice/rest/server.php",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "wstoken",
+              "value": "{{token}}"
+            },
+            {
+              "key": "wsfunction",
+              "value": "core_webservice_get_site_info"
+            },
+            {
+              "key": "moodlewsrestformat",
+              "value": "json"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Site info returned', function () { pm.expect(body).to.have.property('sitename'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

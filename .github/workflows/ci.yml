@@ -1,0 +1,41 @@
+name: QA Automation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 2 * * *'
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.57.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run newman
+        continue-on-error: true
+      - run: npm run test:api
+        env:
+          MOODLE_BASE_URL: ${{ secrets.MOODLE_BASE_URL }}
+          MOODLE_ADMIN_TOKEN: ${{ secrets.MOODLE_ADMIN_TOKEN }}
+      - run: AI_MODE=mock npm run test:ai
+      - run: npx playwright test --project=chromium
+        env:
+          MOODLE_BASE_URL: ${{ secrets.MOODLE_BASE_URL }}
+          MOODLE_STUDENT_PASSWORD: ${{ secrets.MOODLE_STUDENT_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-results
+          path: |
+            playwright-report/
+            test-results/
+            allure-results/
